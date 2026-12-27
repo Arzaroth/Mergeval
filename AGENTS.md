@@ -12,3 +12,9 @@ Keep OCR local unless enrolled, two attempts total including failures.
 Never trigger reviewers. Fix verified material findings through the last delta.
 Never push to master, bypass protections, enable a lane or release implicitly.
 Preserve head-specific consent, trusted CI, isolated queues and uncertain write recovery.
+
+For Arzaroth/Mergeval PRs targeting master, use the [operator guide](OPERATIONS.md)
+after review and required CI. Only an authorized operator may explicitly enqueue
+the reviewed head. Use Mergeval as the sole merge path. Do not enable auto-merge,
+merge manually, or change the target while a job is active. If the service is
+unavailable or its write outcome is uncertain, stop and reconcile before proceeding.
