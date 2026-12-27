@@ -45,7 +45,7 @@ jobs:
           test "$(git cat-file commit HEAD | awk '/^$/{exit} /^parent /{print $2}' | paste -sd ' ')" = "$BASE $HEAD_SHA"
       - name: Test in a disposable container without Actions credentials or caches
         run: |
-          git archive --format=tar HEAD | docker run --rm -i --cap-drop=ALL \
+          tar --exclude=./.git -cf - . | docker run --rm -i --cap-drop=ALL \
             --security-opt=no-new-privileges --user 65534:65534 -e HOME=/tmp -w /tmp \
             python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 \
             sh -ec 'mkdir src && cd src && tar -xf - && python -m pip install --user uv==0.13.4 && export PATH=/tmp/.local/bin:$PATH && .repo/lint && .repo/test'
