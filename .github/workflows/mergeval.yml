@@ -1,0 +1,51 @@
+name: Mergeval integration
+run-name: Mergeval ${{ inputs.candidate }}
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        required: true
+        type: string
+      base:
+        required: true
+        type: string
+      head:
+        required: true
+        type: string
+      tree:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CANDIDATE: ${{ inputs.candidate }}
+      BASE: ${{ inputs.base }}
+      HEAD_SHA: ${{ inputs.head }}
+      TREE: ${{ inputs.tree }}
+    steps:
+      - name: Require immutable inputs and the dispatched target
+        run: |
+          for sha in "$CANDIDATE" "$BASE" "$HEAD_SHA" "$TREE"; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          done
+          test "$GITHUB_SHA" = "$BASE"
+          test "$GITHUB_REF_TYPE" = branch
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Verify the checked-out integration
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TREE"
+          test "$(git cat-file commit HEAD | awk '/^$/{exit} /^parent /{print $2}' | paste -sd ' ')" = "$BASE $HEAD_SHA"
+      - name: Test in a disposable container without Actions credentials or caches
+        run: |
+          git archive --format=tar HEAD | docker run --rm -i --cap-drop=ALL \
+            --security-opt=no-new-privileges --user 65534:65534 -e HOME=/tmp -w /tmp \
+            python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 \
+            sh -ec 'mkdir src && cd src && tar -xf - && python -m pip install --user uv==0.13.4 && export PATH=/tmp/.local/bin:$PATH && .repo/lint && .repo/test'
