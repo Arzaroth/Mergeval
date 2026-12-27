@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+uv run --locked ruff format --check mergeval tests .repo/scenario.py
+uv run --locked ruff check mergeval tests .repo/scenario.py
+uv run --locked mypy mergeval

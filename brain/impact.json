@@ -1,0 +1,4 @@
+{
+  "brain/stack.md": ["pyproject.toml", "uv.lock"],
+  "brain/architecture.md": ["mergeval/**", ".github/workflows/mergeval.yml"]
+}
