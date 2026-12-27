@@ -1,5 +1,11 @@
 name: Test
-on: [pull_request, push]
+on:
+  pull_request:
+  push:
+    branches: [master]
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -15,3 +21,4 @@ jobs:
           version: 2026.12.6
           cache: false
       - run: mise run check && .repo/test
+      - run: UV_PYTHON=3.11 .repo/test
