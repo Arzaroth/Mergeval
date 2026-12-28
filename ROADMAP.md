@@ -10,7 +10,7 @@ The backlog in delivery order, with [terms](brain/glossary.md) and [decisions](b
 
 ## 2 - Pilot
 
-- [ ] Verify a selected repository with its actual App installation and CI.
+- [x] Verify Arzaroth/Mergeval with its [dry-run integration](https://github.com/Arzaroth/Mergeval/actions/runs/52166718311).
 - [ ] Confirm incident handling and review the first activation separately.
 
 ## Later
