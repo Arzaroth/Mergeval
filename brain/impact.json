@@ -1,4 +1,4 @@
 {
   "brain/stack.md": ["pyproject.toml", "uv.lock", ".mise.toml", ".repo/build-engine", ".repo/cc", ".repo/toolchain.py", "mise-tasks/bundle"],
-  "brain/architecture.md": ["mergeval/**", "engine/**", ".github/workflows/mergeval.yml"]
+  "brain/architecture.md": ["mergeval/**", "engine/**", ".github/workflows/mergeval.yml", ".github/workflows/mergeval-preview.yml"]
 }
