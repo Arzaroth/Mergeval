@@ -1,0 +1,51 @@
+name: Mergeval preview
+run-name: Preview ${{ inputs.predecessor }} ${{ inputs.head }}
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        required: true
+        type: string
+      predecessor:
+        required: true
+        type: string
+      head:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Materialize the predicted tree without executing candidate code
+        env:
+          BASE: ${{ inputs.base }}
+          PREVIOUS: ${{ inputs.predecessor }}
+          NEXT: ${{ inputs.head }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for sha in "$BASE" "$PREVIOUS" "$NEXT"; do
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          done
+          test "$GITHUB_SHA" = "$BASE"
+          test "$GITHUB_REF_TYPE" = branch
+          git init --quiet
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader GIT_CONFIG_VALUE_0="Authorization: Basic $auth" \
+            git fetch --quiet --no-tags --no-recurse-submodules "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$PREVIOUS" "$NEXT"
+          unset GH_TOKEN auth
+          test "$(git rev-parse "$PREVIOUS^1")" = "$BASE"
+          tree="$(git merge-tree --write-tree "$PREVIOUS" "$NEXT")"
+          git read-tree "$tree"
+          mkdir source
+          git checkout-index -a --prefix=source/
+          echo "Predicted tree $tree"
+      - name: Test the predicted integration in isolation
+        run: |
+          tar -C source -cf - . | docker run --rm -i --cap-drop=ALL \
+            --security-opt=no-new-privileges --user 65534:65534 -e HOME=/tmp -w /tmp \
+            python:3.13-slim@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 \
+            sh -ec 'mkdir src && cd src && tar -xf - && python -m pip install --user uv==0.13.4 && export PATH=/tmp/.local/bin:$PATH && .repo/lint && .repo/test'
