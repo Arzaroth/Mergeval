@@ -13,6 +13,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Show the revisions under test
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            echo "## <img src=\"$repo/raw/$BASE/icon.png\" alt=\"Winged Grail\" width=\"36\"> Mergeval · [PR #$PR]($repo/pull/$PR)"
+            echo
+            echo "| PR head | Target | Test merge |"
+            echo "| --- | --- | --- |"
+            echo "| [${HEAD_SHA:0:12}]($repo/commit/$HEAD_SHA) | [${BASE:0:12}]($repo/commit/$BASE) | [${GITHUB_SHA:0:12}]($repo/commit/$GITHUB_SHA) |"
+            echo
+            echo "This is PR CI. [Mergeval]($repo/blob/$BASE/OPERATIONS.md#request-a-merge) tests the authorized head against the latest target when it reaches the front of the queue."
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
