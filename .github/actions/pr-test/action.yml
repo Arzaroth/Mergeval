@@ -1,5 +1,5 @@
 name: Mergeval tests
-description: Show the PR revisions and run the engine and host suites
+description: Show the PR revisions and run the engine, host and affected dashboard suites
 runs:
   using: composite
   steps:
@@ -29,3 +29,10 @@ runs:
       run: mise run check && .repo/test
     - shell: bash
       run: UV_PYTHON=3.11 .repo/test
+    - name: Check dashboard changes
+      if: ${{ !cancelled() && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        BASE: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: bash "$GITHUB_ACTION_PATH/dashboard.sh"
