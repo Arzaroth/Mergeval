@@ -1,11 +1,5 @@
 name: Dashboard
 on:
-  pull_request:
-    paths:
-      - dashboard/**
-      - icon.png
-      - .github/workflows/dashboard.yml
-      - .mise.toml
   push:
     branches: [master]
 permissions:

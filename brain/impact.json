@@ -1,5 +1,5 @@
 {
-  "brain/dashboard.md": ["dashboard/**", ".github/workflows/dashboard.yml", "mergeval/queue.py", "mergeval/recovery.py", "mergeval/capacity.py"],
-  "brain/stack.md": ["pyproject.toml", "uv.lock", ".mise.toml", ".repo/build-engine", ".repo/cc", ".repo/toolchain.py", "mise-tasks/bundle"],
+  "brain/dashboard.md": ["dashboard/**", ".github/workflows/dashboard.yml", ".github/actions/pr-test/**", "mergeval/queue.py", "mergeval/recovery.py", "mergeval/capacity.py"],
+  "brain/stack.md": [".github/workflows/test.yml", ".github/workflows/evidence.yml", ".github/workflows/baseline.yml", ".github/actions/pr-test/**", "pyproject.toml", "uv.lock", ".mise.toml", ".repo/build-engine", ".repo/cc", ".repo/toolchain.py", "mise-tasks/bundle"],
   "brain/architecture.md": ["mergeval/**", "engine/**", ".github/workflows/mergeval.yml", ".github/workflows/mergeval-preview.yml"]
 }
